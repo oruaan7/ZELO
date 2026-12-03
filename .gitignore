@@ -12,6 +12,9 @@
 .idea/
 *.iml
 
+# Arquivos internos de desenvolvimento
+NOTAS-CORRECAO-V12.md
+
 # Java / Maven
 **/target/
 *.class
