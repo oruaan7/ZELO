@@ -1,0 +1,48 @@
+# Environment files and secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+
+# IDE
+.idea/
+*.iml
+
+# Java / Maven
+**/target/
+*.class
+
+# Angular / Node
+**/node_modules/
+**/dist/
+.angular/
+npm-debug.log*
+
+# Python
+**/__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# IDEs and operating systems
+.idea/
+.vscode/
+*.iml
+.DS_Store
+Thumbs.db
+
+# Logs, databases, dumps and backups
+*.log
+*.sqlite
+*.sqlite3
+*.db
+*.dump
+*.backup
+*.sql.gz
+
+# Local tooling
+.DBeaverData/

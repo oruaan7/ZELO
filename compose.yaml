@@ -1,0 +1,48 @@
+services:
+  database:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:?Defina POSTGRES_DB no arquivo .env}
+      POSTGRES_USER: ${POSTGRES_USER:?Defina POSTGRES_USER no arquivo .env}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Defina POSTGRES_PASSWORD no arquivo .env}
+    volumes: ["postgres_data:/var/lib/postgresql/data"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    restart: unless-stopped
+  backup:
+    build: ./backup
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:?Defina POSTGRES_DB no arquivo .env}
+      POSTGRES_USER: ${POSTGRES_USER:?Defina POSTGRES_USER no arquivo .env}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Defina POSTGRES_PASSWORD no arquivo .env}
+      BACKUP_RETENTION_DAYS: ${BACKUP_RETENTION_DAYS:-7}
+      TZ: America/Sao_Paulo
+    volumes:
+      - postgres_backups:/backups
+    depends_on:
+      database: {condition: service_healthy}
+    restart: unless-stopped
+  backend:
+    build: ./backend
+    environment:
+      DB_URL: jdbc:postgresql://database:5432/${POSTGRES_DB:?Defina POSTGRES_DB no arquivo .env}
+      DB_USER: ${POSTGRES_USER:?Defina POSTGRES_USER no arquivo .env}
+      DB_PASSWORD: ${POSTGRES_PASSWORD:?Defina POSTGRES_PASSWORD no arquivo .env}
+      PORTARIA_ADMIN_USERNAME: ${PORTARIA_ADMIN_USERNAME:-admin}
+      PORTARIA_ADMIN_PASSWORD: ${PORTARIA_ADMIN_PASSWORD:?Defina PORTARIA_ADMIN_PASSWORD no arquivo .env}
+      PORTARIA_JWT_SECRET: ${PORTARIA_JWT_SECRET:?Defina PORTARIA_JWT_SECRET no arquivo .env}
+      PORTARIA_JWT_EXPIRATION_MS: ${PORTARIA_JWT_EXPIRATION_MS:-3600000}
+    depends_on:
+      database: {condition: service_healthy}
+    restart: unless-stopped
+  frontend:
+    build: ./frontend
+    ports: ["${PORTARIA_PORT:-8088}:80"]
+    depends_on: [backend]
+    restart: unless-stopped
+volumes:
+  postgres_data:
+  postgres_backups:

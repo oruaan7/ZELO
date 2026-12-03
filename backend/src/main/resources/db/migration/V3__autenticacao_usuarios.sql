@@ -1,0 +1,12 @@
+CREATE TABLE usuarios (
+    id BIGSERIAL PRIMARY KEY,
+    username VARCHAR(80) NOT NULL UNIQUE,
+    password_hash VARCHAR(100) NOT NULL,
+    role VARCHAR(30) NOT NULL DEFAULT 'ADMIN',
+    ativo BOOLEAN NOT NULL DEFAULT TRUE,
+    criado_em TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    atualizado_em TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT ck_usuarios_role CHECK (role IN ('ADMIN', 'OPERADOR'))
+);
+
+CREATE INDEX idx_usuarios_username ON usuarios (username);
